@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: vllm-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: vllm
+      rules:
+        - alert: VLLMQueueTooLong
+          expr: vllm:num_requests_waiting > 5          # metric > number
+          for: 3m           # how long it must stay true
+          labels:
+            severity: warning    # warning or critical?
+          annotations:
+            summary: "{{ $value }} requests are waiting for vLLM. Users are getting slow answers."     # what would help you at 3 a.m.?
